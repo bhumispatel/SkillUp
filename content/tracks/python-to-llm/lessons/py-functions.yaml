@@ -1,0 +1,83 @@
+id: py-functions
+title: Functions
+objective: Package logic into reusable functions with parameters and return values.
+xp: 12
+exercises:
+  - id: py-functions-def
+    type: multiple_choice
+    prompt: Which keyword starts a function definition in Python?
+    options:
+      - func
+      - def
+      - function
+      - fn
+    answer: 1
+    explanation: Python uses `def` (short for *define*) to create functions.
+    hints:
+      - It's short for a word meaning "to create the meaning of".
+      - Three letters, short for *define*.
+
+  - id: py-functions-return
+    type: predict_output
+    prompt: What does this print?
+    code: |
+      def double(x):
+          return x * 2
+
+      print(double(4) + 1)
+    expected_output: "9"
+    explanation: "`double(4)` returns 8, and 8 + 1 = 9."
+    hints:
+      - Work out what `double(4)` returns first.
+      - "`double(4)` is 8. What's 8 + 1?"
+
+  - id: py-functions-none
+    type: multiple_choice
+    prompt: After this code runs, what is the value of `result`?
+    code: |
+      def greet(name):
+          print("Hi", name)
+
+      result = greet("Sam")
+    options:
+      - '"Hi Sam"'
+      - None
+      - '"Sam"'
+      - An error is raised
+    answer: 1
+    explanation: "`greet` *prints* but never *returns* anything. A function without `return` gives back `None`."
+    hints:
+      - Printing a value and returning a value are different things.
+      - Look for a `return` statement in `greet`. Is there one?
+
+  - id: py-functions-area
+    type: parsons
+    prompt: Build a function that returns the area of a rectangle, then print the area of a 3 × 4 rectangle.
+    lines:
+      - "def area(width, height):"
+      - "    return width * height"
+      - print(area(3, 4))
+    explanation: Define the function (with its indented body) before calling it.
+    hints:
+      - A function must be defined before it is called.
+      - The `return` line is indented because it belongs to the function.
+
+  - id: py-functions-count-words
+    type: code
+    prompt: 'Write a function `count_words(text)` that returns how many words are in `text`. Tip: `"a b".split()` gives `["a", "b"]`.'
+    starter: |
+      def count_words(text):
+          # your code here
+          pass
+    solution: |
+      def count_words(text):
+          return len(text.split())
+    tests: |
+      assert count_words("hello world") == 2, "count_words('hello world') should be 2"
+      assert count_words("AI engineers ship real products") == 5
+      assert count_words("") == 0, "An empty string has 0 words"
+    explanation: "`text.split()` breaks text into a list of words, and `len()` counts them."
+    hints:
+      - First turn the text into a list of words.
+      - "`text.split()` gives you a list. How do you count items in a list?"
+      - "return len(text.split())"

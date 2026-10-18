@@ -1,0 +1,76 @@
+id: py-lists-loops
+title: Lists & Loops
+objective: Store many values in a list and repeat actions with for-loops.
+xp: 10
+exercises:
+  - id: py-lists-len
+    type: multiple_choice
+    prompt: What does `len(["cat", "dog", "bird"])` return?
+    options:
+      - "2"
+      - "3"
+      - "4"
+      - '"cat"'
+    answer: 1
+    explanation: "`len()` counts the items in a list — there are 3."
+    hints:
+      - "`len` is short for *length*."
+      - Count the items between the brackets.
+
+  - id: py-lists-index
+    type: predict_output
+    prompt: What does this print?
+    code: |
+      words = ["deep", "learning"]
+      print(words[0])
+    expected_output: deep
+    explanation: Python starts counting list positions at 0, so `words[0]` is the first item.
+    hints:
+      - List positions (indexes) don't start at 1.
+      - The first item is at index 0.
+
+  - id: py-lists-sum-loop
+    type: predict_output
+    prompt: What is printed after the loop finishes?
+    code: |
+      total = 0
+      for n in [1, 2, 3]:
+          total = total + n
+      print(total)
+    expected_output: "6"
+    explanation: The loop adds 1, then 2, then 3 to `total`, giving 6.
+    hints:
+      - The loop body runs once for each number in the list.
+      - "Track `total`: 0 → 1 → 3 → ?"
+
+  - id: py-lists-print-each
+    type: parsons
+    prompt: Put the lines in order to print each model size on its own line.
+    lines:
+      - 'sizes = ["tiny", "small", "large"]'
+      - "for size in sizes:"
+      - "    print(size)"
+    explanation: Create the list first, then loop over it. The indented line runs once per item.
+    hints:
+      - The list must exist before you loop over it.
+      - The indented line belongs *inside* the loop.
+
+  - id: py-lists-total
+    type: code
+    prompt: Use a `for` loop to add every number in `scores` to `total`, so that `total` ends up as 15.
+    starter: |
+      scores = [3, 5, 7]
+      total = 0
+      # add each score to total
+    solution: |
+      scores = [3, 5, 7]
+      total = 0
+      for score in scores:
+          total = total + score
+    tests: |
+      assert total == 15, f"total should be 15, but it is {total}"
+    explanation: "`for score in scores:` visits each number, and `total = total + score` keeps a running sum."
+    hints:
+      - Use `for something in scores:` to visit each number.
+      - Inside the loop, add the current number to `total`.
+      - "for score in scores:\n    total = total + score"

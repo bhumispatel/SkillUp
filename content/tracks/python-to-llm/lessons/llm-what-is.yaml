@@ -1,0 +1,78 @@
+id: llm-what-is
+title: What is an LLM?
+objective: Understand tokens, next-token prediction and temperature.
+xp: 10
+exercises:
+  - id: llm-what-core
+    type: multiple_choice
+    prompt: At its core, what does a large language model (LLM) do?
+    options:
+      - Looks answers up in a database
+      - Predicts the next token, over and over
+      - Runs a web search for every question
+      - Copies text from the internet word for word
+    answer: 1
+    explanation: An LLM generates text one token at a time, each time predicting a likely next token given everything before it.
+    hints:
+      - Think about how autocomplete on your phone works — but much bigger.
+      - It generates text one small piece at a time.
+
+  - id: llm-what-token
+    type: multiple_choice
+    prompt: What is a *token*?
+    options:
+      - A password for the API
+      - A small chunk of text — often a word or part of a word
+      - Always exactly one letter
+      - A whole sentence
+    answer: 1
+    explanation: Models read and write text as tokens. Common words are one token; rarer words are split into several.
+    hints:
+      - It's the unit the model reads and writes.
+      - It's usually smaller than a sentence but bigger than a letter.
+
+  - id: llm-what-temperature
+    type: multiple_choice
+    prompt: You want creative, varied story ideas. Which temperature fits best?
+    options:
+      - "0.0"
+      - "1.0"
+      - Temperature doesn't change anything
+      - "-1"
+    answer: 1
+    explanation: Higher temperature makes the model pick less likely tokens more often, so outputs are more varied. Temperature 0 is the most predictable.
+    hints:
+      - Temperature controls randomness.
+      - More randomness means more variety.
+
+  - id: llm-what-greedy
+    type: predict_output
+    prompt: "This picks the most likely next word. What does it print?"
+    code: |
+      probs = {"cat": 0.1, "mat": 0.7, "hat": 0.2}
+      best = max(probs, key=probs.get)
+      print(best)
+    expected_output: mat
+    explanation: "`max(probs, key=probs.get)` returns the key with the largest value — this is *greedy decoding*."
+    hints:
+      - "`key=probs.get` makes `max` compare the probabilities, not the words."
+      - Which word has the highest probability?
+
+  - id: llm-what-next-token
+    type: code
+    prompt: "Simulate greedy decoding: write `next_token(probs)` that returns the token with the highest probability."
+    starter: |
+      def next_token(probs):
+          # probs is a dict like {"Paris": 0.9, "London": 0.1}
+          pass
+    solution: |
+      def next_token(probs):
+          return max(probs, key=probs.get)
+    tests: |
+      assert next_token({"Paris": 0.9, "London": 0.1}) == "Paris"
+      assert next_token({"a": 0.2, "b": 0.3, "c": 0.5}) == "c", "Pick the token with the highest probability"
+    explanation: "`max` with `key=probs.get` finds the key whose value is largest."
+    hints:
+      - You need the key with the largest value.
+      - "`max()` accepts a `key=` argument that decides what to compare."
+      - "return max(probs, key=probs.get)"

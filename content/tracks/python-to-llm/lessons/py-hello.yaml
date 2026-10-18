@@ -1,0 +1,74 @@
+id: py-hello
+title: Hello, Python
+objective: Print messages and store values in variables.
+xp: 10
+exercises:
+  - id: py-hello-print
+    type: multiple_choice
+    prompt: Which line prints `Hello, AI!` in Python?
+    options:
+      - 'echo "Hello, AI!"'
+      - 'print("Hello, AI!")'
+      - 'console.log("Hello, AI!")'
+      - "printf(Hello, AI!)"
+    answer: 1
+    explanation: "`print()` is Python's built-in function for showing output. `echo` is a shell command and `console.log` is JavaScript."
+    hints:
+      - It's a built-in Python function whose name says exactly what it does.
+      - How would you *print* something?
+
+  - id: py-hello-multi
+    type: predict_output
+    prompt: What does this program print?
+    code: |
+      model = "Claude"
+      year = 2026
+      print(model, year)
+    expected_output: Claude 2026
+    explanation: When you pass several values to `print`, it joins them with a single space.
+    hints:
+      - "`print` can take several values separated by commas."
+      - By default, those values are joined with one space.
+
+  - id: py-hello-reassign
+    type: predict_output
+    prompt: Track the variable line by line. What gets printed?
+    code: |
+      tokens = 3
+      tokens = tokens + 2
+      print(tokens * 2)
+    expected_output: "10"
+    explanation: "`tokens` starts at 3, becomes 5 on line 2, and 5 × 2 = 10."
+    hints:
+      - A variable can be given a new value — follow it line by line.
+      - After line 2, `tokens` is 5.
+
+  - id: py-hello-greet
+    type: parsons
+    prompt: Arrange the lines so the program greets the learner by name.
+    lines:
+      - 'name = "Ada"'
+      - 'greeting = "Hello, " + name'
+      - print(greeting)
+    explanation: A variable has to exist before you use it, so we create `name`, build `greeting`, then print it.
+    hints:
+      - You must create a variable before you use it.
+      - Define `name` first, then build the greeting, then print it.
+
+  - id: py-hello-variables
+    type: code
+    prompt: Create a variable `model_name` holding the text `"SkillBot"` and a variable `version` holding the number `1`.
+    starter: |
+      # Create your two variables below
+
+    solution: |
+      model_name = "SkillBot"
+      version = 1
+    tests: |
+      assert model_name == "SkillBot", "model_name should be the text 'SkillBot'"
+      assert version == 1, "version should be the number 1 (no quotes)"
+    explanation: Text (a *string*) goes inside quotes; numbers don't.
+    hints:
+      - Use `=` to give a name to a value.
+      - Text goes in quotes, numbers don't.
+      - The first line is `model_name = "SkillBot"`.

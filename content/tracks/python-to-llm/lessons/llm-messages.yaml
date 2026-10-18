@@ -1,0 +1,94 @@
+id: llm-messages
+title: Messages & roles
+objective: Structure a chat as a list of messages with roles — exactly how LLM APIs expect it.
+xp: 12
+exercises:
+  - id: llm-messages-assistant
+    type: multiple_choice
+    prompt: In a chat API, which role does the *model's* reply have?
+    options:
+      - user
+      - assistant
+      - system
+      - bot
+    answer: 1
+    explanation: Messages from the person are `user`; messages from the model are `assistant`.
+    hints:
+      - The model *assists* you.
+      - There are two main roles that alternate in a conversation.
+
+  - id: llm-messages-history
+    type: predict_output
+    prompt: What does this print?
+    code: |
+      messages = [
+          {"role": "user", "content": "Hi!"},
+          {"role": "assistant", "content": "Hello! How can I help?"},
+      ]
+      print(len(messages), messages[-1]["role"])
+    expected_output: 2 assistant
+    explanation: There are 2 messages, and index `-1` means the last one, whose role is `assistant`.
+    hints:
+      - "`len` counts the dictionaries in the list."
+      - Index `-1` is the last item in a list.
+
+  - id: llm-messages-why-history
+    type: multiple_choice
+    prompt: Why do apps send the *whole* message history with every request?
+    options:
+      - The model has no memory between requests — the history is its context
+      - To make the request slower
+      - The API always needs exactly 10 messages
+      - So the model can delete old messages
+    answer: 0
+    explanation: Each API call is independent. To "remember" the conversation, you send it again every time.
+    hints:
+      - Does the model remember your previous request on its own?
+      - Each request starts fresh.
+
+  - id: llm-messages-append
+    type: parsons
+    prompt: Continue the conversation with the assistant's answer and the user's follow-up, then print the number of messages.
+    lines:
+      - 'history = [{"role": "user", "content": "What is RAG?"}]'
+      - 'history.append({"role": "assistant", "content": "Retrieval-augmented generation."})'
+      - 'history.append({"role": "user", "content": "Why use it?"})'
+      - print(len(history))
+    explanation: User and assistant messages alternate, and `append` adds each one to the end of the list.
+    hints:
+      - Create the list before appending to it.
+      - Roles alternate — the assistant answers before the user asks again.
+
+  - id: llm-messages-chat
+    type: code
+    prompt: "Write `chat(history, user_text)`: add the user's message, get a reply from `fake_llm(history)` (provided), add the reply as an assistant message, and return the reply."
+    setup: |
+      def fake_llm(messages):
+          last = messages[-1]["content"]
+          return f"You said: {last}"
+    starter: |
+      # fake_llm(messages) is provided — it returns a reply string.
+      def chat(history, user_text):
+          # 1. add the user's message to history
+          # 2. get a reply from fake_llm(history)
+          # 3. add the reply as an assistant message
+          # 4. return the reply
+          pass
+    solution: |
+      def chat(history, user_text):
+          history.append({"role": "user", "content": user_text})
+          reply = fake_llm(history)
+          history.append({"role": "assistant", "content": reply})
+          return reply
+    tests: |
+      h = []
+      r = chat(h, "Hi")
+      assert r == "You said: Hi", f"chat should return the model's reply, got {r!r}"
+      assert h == [{"role": "user", "content": "Hi"}, {"role": "assistant", "content": "You said: Hi"}]
+      chat(h, "Bye")
+      assert len(h) == 4 and h[-1]["role"] == "assistant", "Each turn adds a user and an assistant message"
+    explanation: This loop — append user message, call the model with the full history, append its reply — is the heart of every chatbot.
+    hints:
+      - Each message is a dictionary with "role" and "content".
+      - Append the user message *before* calling `fake_llm`, so the model sees it.
+      - 'history.append({"role": "user", "content": user_text})'

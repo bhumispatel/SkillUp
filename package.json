@@ -24,6 +24,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "pnpm --filter @skillup/web test:e2e",
     "check:arch": "depcruise packages apps/web/src --config .dependency-cruiser.cjs",
     "verify": "pnpm lint && pnpm typecheck && pnpm check:arch && pnpm test"

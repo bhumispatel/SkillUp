@@ -1,0 +1,82 @@
+id: py-dicts-json
+title: Dictionaries & JSON
+objective: Use dictionaries for structured data and convert to and from JSON — the language APIs speak.
+xp: 12
+exercises:
+  - id: py-dicts-access
+    type: multiple_choice
+    prompt: 'Given `user = {"name": "Ada", "age": 20}`, how do you get Ada''s age?'
+    options:
+      - user.age
+      - 'user["age"]'
+      - user(age)
+      - user[1]
+    answer: 1
+    explanation: Dictionaries are looked up by key, using square brackets and the key's name.
+    hints:
+      - Dictionaries are looked up by *key*, not by position.
+      - Use square brackets with the key in quotes.
+
+  - id: py-dicts-update
+    type: predict_output
+    prompt: What does this print?
+    code: |
+      config = {"model": "small", "temperature": 0.2}
+      config["temperature"] = 0.7
+      print(config["temperature"])
+    expected_output: "0.7"
+    explanation: Assigning to an existing key replaces its value.
+    hints:
+      - Line 2 changes one of the values.
+      - Assigning to an existing key replaces the old value.
+
+  - id: py-dicts-json-loads
+    type: predict_output
+    prompt: "`json.loads` turns JSON text into Python data. What does this print?"
+    code: |
+      import json
+      data = json.loads('{"score": 42}')
+      print(data["score"] + 1)
+    expected_output: "43"
+    explanation: "`json.loads` turns the text into a dictionary, so `data[\"score\"]` is the number 42."
+    hints:
+      - After `json.loads`, `data` is a normal Python dictionary.
+      - "`data[\"score\"]` is 42 — a number, not text."
+
+  - id: py-dicts-json-dumps
+    type: multiple_choice
+    prompt: 'What does `json.dumps({"ok": True})` return?'
+    options:
+      - 'The string ''{"ok": true}'''
+      - 'The dictionary {"ok": True}'
+      - The boolean True
+      - An error
+    answer: 0
+    explanation: "`json.dumps` turns Python data into a JSON *string*. Python's `True` becomes JSON's lowercase `true`."
+    hints:
+      - The "s" in `dumps` stands for *string*.
+      - JSON writes booleans in lowercase.
+
+  - id: py-dicts-to-json
+    type: code
+    prompt: 'Write `to_json(name, score)` that returns a JSON string like `{"name": "Ada", "score": 9}`.'
+    starter: |
+      import json
+
+      def to_json(name, score):
+          pass
+    solution: |
+      import json
+
+      def to_json(name, score):
+          return json.dumps({"name": name, "score": score})
+    tests: |
+      import json
+      result = to_json("Ada", 9)
+      assert isinstance(result, str), "to_json should return a string, not a dictionary"
+      assert json.loads(result) == {"name": "Ada", "score": 9}
+    explanation: Build a dictionary, then `json.dumps` turns it into a JSON string.
+    hints:
+      - First build a dictionary with the two keys.
+      - "`json.dumps(...)` turns a dictionary into a JSON string."
+      - 'return json.dumps({"name": name, "score": score})'

@@ -1,0 +1,80 @@
+id: llm-prompts
+title: Prompts that work
+objective: Write clear, specific prompts with context, examples and an output format.
+xp: 12
+exercises:
+  - id: llm-prompts-specific
+    type: multiple_choice
+    prompt: Which prompt will get the most useful result?
+    options:
+      - Write about dogs.
+      - Write a 3-sentence fun fact about beagles for a 10-year-old.
+      - Dogs?
+      - Tell me everything.
+    answer: 1
+    explanation: Good prompts say what you want, for whom, and in what form. Specific prompts get specific answers.
+    hints:
+      - Which prompt tells the model the most about what you want?
+      - Look for length, topic *and* audience.
+
+  - id: llm-prompts-few-shot
+    type: multiple_choice
+    prompt: Putting a couple of example inputs and outputs in your prompt is called…
+    options:
+      - few-shot prompting
+      - fine-tuning
+      - tokenizing
+      - overfitting
+    answer: 0
+    explanation: Few-shot prompting shows the model examples inside the prompt. Fine-tuning instead changes the model's weights with training.
+    hints:
+      - You're giving the model a *few* examples.
+      - Fine-tuning changes the model itself; this only changes the prompt.
+
+  - id: llm-prompts-system
+    type: multiple_choice
+    prompt: Where should instructions that apply to the whole conversation, like "You are a patient tutor", go?
+    options:
+      - In the system prompt
+      - Hidden in the last user message
+      - In a code comment
+      - Nowhere — models ignore them
+    answer: 0
+    explanation: The system prompt sets the model's role and rules for the entire conversation.
+    hints:
+      - Chat APIs have a special place for conversation-wide instructions.
+      - Its name describes the whole *system*.
+
+  - id: llm-prompts-assemble
+    type: parsons
+    prompt: Build a prompt in this order — role, then task, then output format — and print it.
+    lines:
+      - 'topic = "neural networks"'
+      - 'prompt = "You are a friendly teacher. "'
+      - 'prompt += f"Explain {topic} in 2 sentences. "'
+      - 'prompt += "Answer in plain English."'
+      - print(prompt)
+    explanation: "Define the variables first, then grow the prompt with `+=`: role, task, format."
+    hints:
+      - "`topic` is used inside the f-string, so it must be defined first."
+      - The role line creates `prompt`; the next lines add to it with `+=`.
+
+  - id: llm-prompts-build
+    type: code
+    prompt: Write `build_prompt(topic, audience)` that returns a prompt mentioning both, for example `"Explain recursion to a beginner."`
+    starter: |
+      def build_prompt(topic, audience):
+          pass
+    solution: |
+      def build_prompt(topic, audience):
+          return f"Explain {topic} to {audience}."
+    tests: |
+      p = build_prompt("recursion", "a beginner")
+      assert isinstance(p, str), "build_prompt should return a string"
+      assert "recursion" in p and "a beginner" in p, "Include both the topic and the audience"
+      assert build_prompt("RAG", "a CTO") != p, "The prompt should change with its inputs"
+    explanation: An f-string lets you drop variables straight into text.
+    hints:
+      - Return a string that contains both values.
+      - 'An f-string looks like f"... {topic} ..."'
+      - 'return f"Explain {topic} to {audience}."'

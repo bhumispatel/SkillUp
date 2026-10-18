@@ -1,0 +1,87 @@
+id: llm-structured-output
+title: Structured output
+objective: Ask models for JSON and turn their replies into data your code can trust.
+xp: 15
+exercises:
+  - id: llm-structured-why
+    type: multiple_choice
+    prompt: Why ask an LLM to reply in JSON?
+    options:
+      - So your code can reliably read fields from the answer
+      - JSON replies are always correct
+      - It makes the model faster
+      - Models can only output JSON
+    answer: 0
+    explanation: JSON gives the reply a predictable shape that code can parse — but you should still validate it.
+    hints:
+      - Think about what your *code* needs to do with the reply.
+      - Programs read structured data much more reliably than free text.
+
+  - id: llm-structured-parse
+    type: predict_output
+    prompt: What does this print?
+    code: |
+      import json
+      reply = '{"sentiment": "positive", "confidence": 0.92}'
+      data = json.loads(reply)
+      print(data["sentiment"])
+    expected_output: positive
+    explanation: "`json.loads` turns the reply into a dictionary, so you can read `data[\"sentiment\"]`."
+    hints:
+      - After `json.loads`, `data` is a dictionary.
+      - Which value is stored under the "sentiment" key?
+
+  - id: llm-structured-robust
+    type: multiple_choice
+    prompt: 'The model replied `Sure! {"a": 1}` and `json.loads` crashed. What is the most robust fix?'
+    options:
+      - Catch the error and retry or fall back — never trust the reply blindly
+      - Remove all error handling
+      - Assume models never add extra text
+      - Run the reply with eval()
+    answer: 0
+    explanation: Model output can be malformed. Robust apps validate replies and handle failures (APIs also offer structured-output modes that guarantee a schema).
+    hints:
+      - Models sometimes add extra words around the JSON.
+      - What should code do when parsing fails? (And never `eval` untrusted text!)
+
+  - id: llm-structured-safe-parse
+    type: parsons
+    prompt: Write a safe parser that falls back to an empty dictionary when the reply isn't valid JSON.
+    lines:
+      - import json
+      - "def safe_parse(reply):"
+      - "    try:"
+      - "        return json.loads(reply)"
+      - "    except json.JSONDecodeError:"
+      - "        return {}"
+    explanation: "`try` / `except` lets your app recover when the model's reply isn't valid JSON."
+    hints:
+      - Imports go at the top.
+      - The `try` block comes before the `except` block, and each body is indented under it.
+
+  - id: llm-structured-extract
+    type: code
+    prompt: "Write `extract_task(reply)` that parses the model's JSON reply and returns `(title, priority)`. If the reply isn't valid JSON, return `(None, None)`."
+    starter: |
+      import json
+
+      def extract_task(reply):
+          pass
+    solution: |
+      import json
+
+      def extract_task(reply):
+          try:
+              data = json.loads(reply)
+          except json.JSONDecodeError:
+              return (None, None)
+          return (data["title"], data["priority"])
+    tests: |
+      assert extract_task('{"title": "Ship MVP", "priority": "high"}') == ("Ship MVP", "high")
+      assert extract_task("Sure! Here you go") == (None, None), "Invalid JSON should give (None, None)"
+    explanation: Parse inside `try`, handle `JSONDecodeError`, then read the fields you need.
+    hints:
+      - Use `json.loads` inside a `try` block.
+      - Catch `json.JSONDecodeError` and return `(None, None)`.
+      - 'return (data["title"], data["priority"])'

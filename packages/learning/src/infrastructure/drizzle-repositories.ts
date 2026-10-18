@@ -86,7 +86,14 @@ export class DrizzleLearnerProgressRepository implements LearnerProgressReposito
   constructor(private readonly db: Database) {}
 
   async findByLearnerId(learnerId: string): Promise<LearnerProgress> {
-    const rows = await this.db.select().from(lessonCompletions).where(eq(lessonCompletions.learnerId, learnerId));
+    const rows = await this.db
+      .select({
+        lessonId: lessonCompletions.lessonId,
+        firstCompletedAt: lessonCompletions.firstCompletedAt,
+        timesCompleted: lessonCompletions.timesCompleted,
+      })
+      .from(lessonCompletions)
+      .where(eq(lessonCompletions.learnerId, learnerId));
     return LearnerProgress.restore(learnerId, rows);
   }
 

@@ -1,0 +1,20 @@
+id: python-to-llm
+title: "Python → Your First LLM App"
+description: Go from zero Python to talking to a language model from code and turning its answers into data.
+units:
+  - id: unit-python-warmup
+    title: Python Warm-up
+    description: The Python every AI engineer uses daily — variables, loops, functions and JSON.
+    lessons:
+      - py-hello
+      - py-lists-loops
+      - py-functions
+      - py-dicts-json
+  - id: unit-talking-to-llms
+    title: Talking to LLMs
+    description: How language models work, how to prompt them, and how to use their replies in code.
+    lessons:
+      - llm-what-is
+      - llm-prompts
+      - llm-messages
+      - llm-structured-output
