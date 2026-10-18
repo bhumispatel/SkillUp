@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: skillup
+          POSTGRES_PASSWORD: skillup
+          POSTGRES_DB: skillup
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U skillup -d skillup"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://skillup:skillup@localhost:5432/skillup
+      BETTER_AUTH_SECRET: ci-only-secret-that-is-at-least-32-characters
+      BETTER_AUTH_URL: http://localhost:3000
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Architecture rules
+        run: pnpm check:arch
+      - name: Unit tests (with coverage) and content checks
+        run: pnpm test:coverage
+      - name: Migrate database
+        run: pnpm db:migrate
+      - name: Integration tests
+        run: pnpm test:integration
+      - name: Seed demo learner
+        run: pnpm seed
+      - name: Build
+        run: pnpm build
+      - name: End-to-end tests
+        run: |
+          pnpm --filter @skillup/web exec playwright install --with-deps chromium
+          pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/test-results
+          retention-days: 7

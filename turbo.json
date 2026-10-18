@@ -1,5 +1,15 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  "globalEnv": [
+    "DATABASE_URL",
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "ANTHROPIC_API_KEY",
+    "TUTOR_MODEL",
+    "TUTOR_DAILY_HINT_LIMIT",
+    "CONTENT_DIR",
+    "CI"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
