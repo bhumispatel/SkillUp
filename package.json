@@ -1,0 +1,41 @@
+{
+  "name": "skillup",
+  "private": true,
+  "type": "module",
+  "description": "SkillUp — gamified learning platform for future AI engineers",
+  "packageManager": "pnpm@10.34.7",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @skillup/web dev",
+    "build": "turbo run build",
+    "start": "pnpm --filter @skillup/web start",
+    "setup": "pnpm db:up && pnpm db:migrate && pnpm seed",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @skillup/db generate",
+    "db:migrate": "pnpm --filter @skillup/db migrate",
+    "db:studio": "pnpm --filter @skillup/db studio",
+    "seed": "pnpm --filter @skillup/web seed",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "pnpm --filter @skillup/web test:e2e",
+    "check:arch": "depcruise packages apps/web/src --config .dependency-cruiser.cjs",
+    "verify": "pnpm lint && pnpm typecheck && pnpm check:arch && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "5.0.5",
+    "dependency-cruiser": "18.6.0",
+    "tsx": "4.23.15",
+    "turbo": "2.11.9",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@skillup/gamification",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./infrastructure": "./src/infrastructure/index.ts",
+    "./schema": "./src/infrastructure/schema.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@skillup/db": "workspace:*",
+    "@skillup/shared-kernel": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  }
+}
