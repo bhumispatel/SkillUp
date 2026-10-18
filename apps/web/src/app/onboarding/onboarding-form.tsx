@@ -126,7 +126,7 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
               placeholder="e.g. 2008"
               className="h-12 rounded-2xl border-2 border-line bg-surface-muted px-4 outline-none focus:border-brand"
             />
-            <span className="text-xs text-ink-muted">SkillUp is for ages 13+. Teen accounts get extra privacy.</span>
+            <span className="text-xs text-ink-muted">SkillUp is for ages 13+. Byte uses your age to pitch explanations at the right level.</span>
           </label>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1.5 text-sm font-bold">How game-like should it feel?</legend>
