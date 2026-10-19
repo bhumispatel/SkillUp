@@ -9,6 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed.ts",
+    "tutor:smoke": "tsx scripts/tutor-smoke.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

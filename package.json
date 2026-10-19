@@ -18,6 +18,7 @@
     "db:migrate": "pnpm --filter @skillup/db migrate",
     "db:studio": "pnpm --filter @skillup/db studio",
     "seed": "pnpm --filter @skillup/web seed",
+    "tutor:smoke": "pnpm --filter @skillup/web tutor:smoke",
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "turbo run typecheck",
