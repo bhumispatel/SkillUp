@@ -4,7 +4,7 @@ Gamified, bite-sized learning that takes high-school students, college students 
 engineers from their first line of Python to building with LLMs — streaks, XP, levels,
 achievements, real Python in the browser, and **Byte**, an AI tutor that teaches with hints.
 
-> Product plan: [`docs/PRODUCT_PLAN.md`](docs/PRODUCT_PLAN.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions: [`docs/adr/`](docs/adr)
+> Product plan: [`docs/PRODUCT_PLAN.md`](docs/PRODUCT_PLAN.md) · **Technical overview** (stack, services, database, endpoints, config): [`docs/TECHNICAL_OVERVIEW.md`](docs/TECHNICAL_OVERVIEW.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions: [`docs/adr/`](docs/adr)
 
 ## Run it locally
 

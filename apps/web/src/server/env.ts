@@ -20,6 +20,9 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
+/** Every supported environment variable (kept in sync with docs/TECHNICAL_OVERVIEW.md by a test). */
+export const ENV_VARIABLES = Object.keys(envSchema.shape);
+
 let cached: Env | null = null;
 
 /** Validated server configuration. Fails fast with a readable message when something is missing. */

@@ -1,5 +1,8 @@
 # SkillUp architecture
 
+> Stack versions, services, database tables, endpoints and configuration are in
+> [`TECHNICAL_OVERVIEW.md`](TECHNICAL_OVERVIEW.md). This document covers the design.
+
 SkillUp is a modular monolith: one deployable Next.js app, with the business logic split into
 **bounded contexts** (Domain-Driven Design) that live in their own packages and can be extracted
 into services later without rewrites.
