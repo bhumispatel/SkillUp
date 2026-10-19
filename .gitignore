@@ -8,8 +8,9 @@ coverage/
 playwright-report/
 test-results/
 *.tsbuildinfo
-.env
-.env.local
+# Secrets: every .env file except the committed template
+.env*
+!.env.example
 .DS_Store
 Thumbs.db
 next-env.d.ts

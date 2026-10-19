@@ -24,7 +24,7 @@ services:
       dockerfile: Dockerfile
     environment:
       DATABASE_URL: postgres://skillup:skillup@db:5432/skillup
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-docker-dev-secret-change-me-please-32chars}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
       BETTER_AUTH_URL: http://localhost:3000
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
