@@ -1,6 +1,6 @@
 import type { Clock, Logger } from "@skillup/shared-kernel";
 import { decideHelpSource, helpCacheKey } from "../domain/help-policy";
-import { authoredHelp, type HelpRequest, type HintLevel, hasMoreHints } from "../domain/hint";
+import { authoredHelp, type HelpRequest, type HintLevel, hasMoreHints, maxHintLevel } from "../domain/hint";
 import type { HintEvent } from "../domain/hint-event";
 import { type GenerationUsage, HelpGenerationError, type HelpGenerator, type HintCache, type HintLog } from "./ports";
 
@@ -13,6 +13,8 @@ export interface AiBudget {
 export interface HelpResponse {
   readonly hintId: string;
   readonly level: HintLevel;
+  /** How many distinct hints this exercise has (2 for a lesson with two written hints, 4 for code). */
+  readonly maxLevel: number;
   /** "ai" for AI-written help (fresh or cached), "authored" for help written into the lesson. */
   readonly source: "ai" | "authored";
   readonly hasMore: boolean;
@@ -59,6 +61,7 @@ export class GiveHelp {
     const respond = (source: HelpResponse["source"], chunks: AsyncIterable<string>): HelpResponse => ({
       hintId: base.id,
       level: request.hintLevel,
+      maxLevel: maxHintLevel(request),
       source,
       hasMore: hasMoreHints(request),
       chunks,

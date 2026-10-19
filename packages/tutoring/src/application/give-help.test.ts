@@ -62,7 +62,7 @@ describe("GiveHelp", () => {
     const ai = answering("AI hint");
     const response = await giveHelp(ai).execute(multipleChoiceRequest());
 
-    expect(response).toMatchObject({ source: "authored", level: 1, hasMore: true });
+    expect(response).toMatchObject({ source: "authored", level: 1, maxLevel: 2, hasMore: true });
     expect(await collect(response.chunks)).toBe("It's a built-in function.");
     expect(ai.calls).toBe(0);
     expect(log.events[0]).toMatchObject({ source: "authored", reason: "fixed_answer_exercise", model: null });

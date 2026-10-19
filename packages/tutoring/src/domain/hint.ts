@@ -56,8 +56,16 @@ export function authoredHelp(request: HelpRequest): string {
   return hint;
 }
 
-/** Whether asking again can give a different hint (authored ladders are short; the AI covers all 4 levels). */
+/**
+ * How many distinct hints this exercise can give: code exercises use the full ladder (the AI covers
+ * levels 3–4); fixed-answer exercises have only the hints written into the lesson.
+ */
+export function maxHintLevel(request: HelpRequest): number {
+  if (request.exercise.type === "code") return MAX_HINT_LEVEL;
+  return Math.max(1, Math.min(request.exercise.authoredHints.length, MAX_HINT_LEVEL));
+}
+
+/** Whether asking again can give a different hint. */
 export function hasMoreHints(request: HelpRequest): boolean {
-  const max = request.exercise.type === "code" ? MAX_HINT_LEVEL : request.exercise.authoredHints.length;
-  return request.hintLevel < max;
+  return request.hintLevel < maxHintLevel(request);
 }

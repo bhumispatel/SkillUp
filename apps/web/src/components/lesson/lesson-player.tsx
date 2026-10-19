@@ -114,7 +114,12 @@ export function LessonPlayer({
     const controller = new AbortController();
     helpRequest.current = controller;
     const pending = { id: null, kind, text: "", loading: true, source: null, hasMore: true } as const;
-    setHint({ ...pending, level: kind === "hint" ? ladderLevel + 1 : Math.max(ladderLevel, 1) });
+    const knownMax = hint?.maxLevel ?? 4;
+    setHint({
+      ...pending,
+      level: kind === "hint" ? ladderLevel + 1 : Math.max(ladderLevel, 1),
+      maxLevel: knownMax,
+    });
     try {
       const response = await fetch("/api/hints", {
         method: "POST",
@@ -133,6 +138,7 @@ export function LessonPlayer({
         id: response.headers.get("X-Hint-Id"),
         kind,
         level: Number(response.headers.get("X-Hint-Level") ?? 1),
+        maxLevel: Number(response.headers.get("X-Hint-Max-Level") ?? 4),
         source: response.headers.get("X-Hint-Source") === "ai" ? ("ai" as const) : ("authored" as const),
         hasMore: response.headers.get("X-Hint-Has-More") !== "false",
       };
@@ -152,6 +158,7 @@ export function LessonPlayer({
         id: null,
         kind,
         level: h?.level ?? 1,
+        maxLevel: h?.maxLevel ?? 4,
         text: "I couldn't think of a hint just now. Try again in a moment.",
         loading: false,
         source: null,

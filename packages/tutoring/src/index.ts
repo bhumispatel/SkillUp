@@ -21,6 +21,7 @@ export {
   hasMoreHints,
   type LearnerAgeBand,
   MAX_HINT_LEVEL,
+  maxHintLevel,
   toHintLevel,
 } from "./domain/hint";
 export type { HelpSource, HintEvent } from "./domain/hint-event";

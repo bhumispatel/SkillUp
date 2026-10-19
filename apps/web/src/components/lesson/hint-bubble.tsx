@@ -10,6 +10,7 @@ export interface HintState {
   readonly id: string | null;
   readonly kind: "hint" | "explain_error";
   readonly level: number;
+  readonly maxLevel: number;
   readonly text: string;
   readonly loading: boolean;
   readonly source: "ai" | "authored" | null;
@@ -19,7 +20,10 @@ export interface HintState {
 /** Byte's speech bubble. Text streams in as the tutor writes it; learners can rate each hint. */
 export function HintBubble({ hint, tutorName }: { hint: HintState; tutorName: string }) {
   const title =
-    hint.kind === "explain_error" ? `${tutorName} explains the error` : `${tutorName} · hint ${hint.level} of 4`;
+    hint.kind === "explain_error"
+      ? `${tutorName} explains the error`
+      : `${tutorName} · hint ${hint.level} of ${hint.maxLevel}`;
+  const lastHint = hint.kind === "hint" && !hint.loading && !hint.hasMore;
   return (
     <div className="flex animate-pop items-start gap-3" aria-live="polite">
       <ByteMascot mood={hint.loading ? "thinking" : "happy"} size={56} className="shrink-0" />
@@ -31,6 +35,12 @@ export function HintBubble({ hint, tutorName }: { hint: HintState; tutorName: st
         <p className="whitespace-pre-wrap">
           {hint.text ? <RichText text={hint.text} /> : <span className="text-ink-muted">Thinking…</span>}
         </p>
+        {lastHint && (
+          <p className="mt-2 text-sm font-semibold text-ink-muted">
+            That's every hint for this one. Give it your best guess: if it's wrong, I'll show you the answer and explain
+            it.
+          </p>
+        )}
         {!hint.loading && hint.id && <HintRating key={hint.id} hintId={hint.id} />}
       </div>
     </div>

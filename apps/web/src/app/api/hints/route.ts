@@ -13,7 +13,7 @@ const bodySchema = z.object({
 
 /**
  * Streams help from Byte as plain text. Metadata travels in headers so the body can stream:
- * X-Hint-Id (for ratings), X-Hint-Level, X-Hint-Source ("ai" | "authored"), X-Hint-Has-More.
+ * X-Hint-Id (for ratings), X-Hint-Level, X-Hint-Max-Level, X-Hint-Source ("ai" | "authored"), X-Hint-Has-More.
  */
 export async function POST(request: Request): Promise<Response> {
   const user = await getCurrentUser();
@@ -52,6 +52,7 @@ export async function POST(request: Request): Promise<Response> {
       "Cache-Control": "no-store",
       "X-Hint-Id": help.hintId,
       "X-Hint-Level": String(help.level),
+      "X-Hint-Max-Level": String(help.maxLevel),
       "X-Hint-Source": help.source,
       "X-Hint-Has-More": String(help.hasMore),
     },

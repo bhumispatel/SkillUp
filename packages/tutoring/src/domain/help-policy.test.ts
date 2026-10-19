@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { codeRequest, multipleChoiceRequest } from "../testing/fixtures";
 import { decideHelpSource, helpCacheKey, normalizeCode } from "./help-policy";
-import { authoredHelp, hasMoreHints, toHintLevel } from "./hint";
+import { authoredHelp, hasMoreHints, maxHintLevel, toHintLevel } from "./hint";
 
 describe("decideHelpSource (cost policy)", () => {
   it("never uses AI for fixed-answer exercises", () => {
@@ -75,6 +75,13 @@ describe("authored help", () => {
     expect(hasMoreHints(multipleChoiceRequest({ hintLevel: 2 }))).toBe(false);
     expect(hasMoreHints(codeRequest({ hintLevel: 3 }))).toBe(true);
     expect(hasMoreHints(codeRequest({ hintLevel: 4 }))).toBe(false);
+  });
+
+  it("reports how many distinct hints an exercise has", () => {
+    expect(maxHintLevel(multipleChoiceRequest())).toBe(2);
+    expect(maxHintLevel(codeRequest())).toBe(4);
+    const noHints = multipleChoiceRequest({ exercise: { ...multipleChoiceRequest().exercise, authoredHints: [] } });
+    expect(maxHintLevel(noHints)).toBe(1);
   });
 
   it("clamps hint levels to the ladder", () => {
