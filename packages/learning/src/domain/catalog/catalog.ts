@@ -1,4 +1,5 @@
 import { domainError, err, ok, type Result } from "@skillup/shared-kernel";
+import { normalizeOutput } from "../grading";
 import type { Exercise } from "./exercise";
 
 export interface Lesson {
@@ -101,11 +102,26 @@ function exerciseProblems(exercise: Exercise): string[] {
       if (exercise.answerIndex < 0 || exercise.answerIndex >= exercise.options.length) {
         problems.push(`${where} has an answerIndex outside its options.`);
       }
+      for (const key of Object.keys(exercise.optionFeedback ?? {}).map(Number)) {
+        if (!Number.isInteger(key) || key < 0 || key >= exercise.options.length) {
+          problems.push(`${where} has feedback for option ${key}, which does not exist.`);
+        } else if (key === exercise.answerIndex) {
+          problems.push(`${where} has wrong-answer feedback on its correct option.`);
+        }
+      }
       break;
+    case "predict_output": {
+      const accepted = [exercise.expectedOutput, ...(exercise.acceptedOutputs ?? [])].map(normalizeOutput);
+      for (const mistake of exercise.commonMistakes ?? []) {
+        if (accepted.includes(normalizeOutput(mistake.output))) {
+          problems.push(`${where} lists a correct output ("${mistake.output}") as a common mistake.`);
+        }
+      }
+      break;
+    }
     case "parsons":
       if (exercise.lines.length < 2) problems.push(`${where} needs at least two lines.`);
       break;
-    case "predict_output":
     case "code":
       break;
   }

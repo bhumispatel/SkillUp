@@ -12,6 +12,10 @@ exercises:
       - system
       - bot
     answer: 1
+    feedback:
+      0: "`user` is for *your* messages."
+      2: "`system` holds instructions for the model, not its replies."
+      3: "Chat APIs don't have a `bot` role."
     explanation: Messages from the person are `user`; messages from the model are `assistant`.
     hints:
       - The model *assists* you.
@@ -27,6 +31,11 @@ exercises:
       ]
       print(len(messages), messages[-1]["role"])
     expected_output: 2 assistant
+    common_mistakes:
+      - output: "2 user"
+        feedback: "Index `-1` is the *last* message, which is the assistant's reply."
+      - output: "1 assistant"
+        feedback: "There are two dictionaries in the list."
     explanation: There are 2 messages, and index `-1` means the last one, whose role is `assistant`.
     hints:
       - "`len` counts the dictionaries in the list."
@@ -41,6 +50,10 @@ exercises:
       - The API always needs exactly 10 messages
       - So the model can delete old messages
     answer: 0
+    feedback:
+      1: "It's about context, not speed."
+      2: "There's no fixed number of messages."
+      3: "The model can't edit your history. You send it again with every request."
     explanation: Each API call is independent. To "remember" the conversation, you send it again every time.
     hints:
       - Does the model remember your previous request on its own?

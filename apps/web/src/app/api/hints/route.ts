@@ -1,16 +1,20 @@
 import { z } from "zod";
 import { getContainer } from "@/server/container";
-import { toHintRequest } from "@/server/hint-request";
+import { toHelpRequest } from "@/server/hint-request";
 import { getCurrentUser, getLearnerProfile } from "@/server/session";
 
 const bodySchema = z.object({
-  sessionId: z.string().min(1),
-  exerciseId: z.string().min(1),
+  kind: z.enum(["hint", "explain_error"]).default("hint"),
+  sessionId: z.string().min(1).max(100),
+  exerciseId: z.string().min(1).max(100),
   attempt: z.string().max(10_000).optional(),
-  errorOutput: z.string().max(10_000).optional(),
+  errorOutput: z.string().max(5_000).optional(),
 });
 
-/** Streams a hint from Byte, the tutor, as plain text. Level and source travel in headers. */
+/**
+ * Streams help from Byte as plain text. Metadata travels in headers so the body can stream:
+ * X-Hint-Id (for ratings), X-Hint-Level, X-Hint-Source ("ai" | "authored"), X-Hint-Has-More.
+ */
 export async function POST(request: Request): Promise<Response> {
   const user = await getCurrentUser();
   if (!user) return Response.json({ error: "Not signed in" }, { status: 401 });
@@ -19,22 +23,23 @@ export async function POST(request: Request): Promise<Response> {
 
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return Response.json({ error: "Invalid request" }, { status: 400 });
+  const { kind, sessionId, exerciseId, attempt, errorOutput } = body.data;
 
   const { learning, tutoring } = getContainer();
-  const context = await learning.requestHint.execute({
-    learnerId: user.id,
-    sessionId: body.data.sessionId,
-    exerciseId: body.data.exerciseId,
-  });
+  const context = await learning.requestHint.execute({ learnerId: user.id, sessionId, exerciseId, kind });
   if (!context.ok) return Response.json({ error: context.error.message }, { status: 409 });
 
-  const hint = await tutoring.giveHint.execute(toHintRequest(context.value, profile, body.data));
+  // If the learner leaves, the request is aborted and we stop paying for tokens nobody reads.
+  const help = await tutoring.giveHelp.execute(
+    toHelpRequest(context.value, profile, { kind, sessionId, attempt, errorOutput }),
+    request.signal,
+  );
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        for await (const chunk of hint.chunks) controller.enqueue(encoder.encode(chunk));
+        for await (const chunk of help.chunks) controller.enqueue(encoder.encode(chunk));
       } finally {
         controller.close();
       }
@@ -45,8 +50,10 @@ export async function POST(request: Request): Promise<Response> {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
-      "X-Hint-Level": String(hint.level),
-      "X-Hint-Source": hint.source,
+      "X-Hint-Id": help.hintId,
+      "X-Hint-Level": String(help.level),
+      "X-Hint-Source": help.source,
+      "X-Hint-Has-More": String(help.hasMore),
     },
   });
 }

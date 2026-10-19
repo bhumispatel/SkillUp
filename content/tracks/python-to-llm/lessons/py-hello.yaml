@@ -12,6 +12,10 @@ exercises:
       - 'console.log("Hello, AI!")'
       - "printf(Hello, AI!)"
     answer: 1
+    feedback:
+      0: "`echo` is a command for terminals (shells), not Python."
+      2: "`console.log` is how JavaScript prints. Python has its own function."
+      3: "Close! Python's function is `print`, and the text needs quotes and parentheses."
     explanation: "`print()` is Python's built-in function for showing output. `echo` is a shell command and `console.log` is JavaScript."
     hints:
       - It's a built-in Python function whose name says exactly what it does.
@@ -25,6 +29,11 @@ exercises:
       year = 2026
       print(model, year)
     expected_output: Claude 2026
+    common_mistakes:
+      - output: "Claude2026"
+        feedback: "`print` puts a space between values separated by commas."
+      - output: "model year"
+        feedback: "Without quotes, `model` and `year` are variables, so their *values* are printed."
     explanation: When you pass several values to `print`, it joins them with a single space.
     hints:
       - "`print` can take several values separated by commas."
@@ -38,6 +47,11 @@ exercises:
       tokens = tokens + 2
       print(tokens * 2)
     expected_output: "10"
+    common_mistakes:
+      - output: "6"
+        feedback: "Line 2 changes `tokens` to 5 before it's doubled."
+      - output: "5"
+        feedback: "That's the value of `tokens`, but the last line doubles it."
     explanation: "`tokens` starts at 3, becomes 5 on line 2, and 5 × 2 = 10."
     hints:
       - A variable can be given a new value — follow it line by line.

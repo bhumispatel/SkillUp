@@ -171,6 +171,16 @@ export class LessonSession extends AggregateRoot<LearningEvent> {
     return ok(Math.min(used, MAX_HINT_LEVEL));
   }
 
+  /**
+   * Checks the learner may get help on this exercise without climbing the hint ladder
+   * (used by "explain my error"). Returns the hint level reached so far (at least 1).
+   */
+  currentHelpLevel(exerciseId: string): Result<number> {
+    const current = this.#ensureCurrent(exerciseId);
+    if (!current.ok) return current;
+    return ok(Math.min(Math.max(this.props.hintsUsed[exerciseId] ?? 0, 1), MAX_HINT_LEVEL));
+  }
+
   snapshot(): LessonSessionSnapshot {
     return this.props;
   }

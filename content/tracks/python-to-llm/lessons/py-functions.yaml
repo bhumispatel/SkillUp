@@ -12,6 +12,10 @@ exercises:
       - function
       - fn
     answer: 1
+    feedback:
+      0: "`func` is Go's keyword, not Python's."
+      2: "`function` is JavaScript's keyword."
+      3: "`fn` is Rust's keyword."
     explanation: Python uses `def` (short for *define*) to create functions.
     hints:
       - It's short for a word meaning "to create the meaning of".
@@ -26,6 +30,11 @@ exercises:
 
       print(double(4) + 1)
     expected_output: "9"
+    common_mistakes:
+      - output: "8"
+        feedback: "`double(4)` is 8, but then 1 is added before printing."
+      - output: "10"
+        feedback: "The function doubles first: 4 × 2 = 8, then 8 + 1."
     explanation: "`double(4)` returns 8, and 8 + 1 = 9."
     hints:
       - Work out what `double(4)` returns first.
@@ -45,6 +54,10 @@ exercises:
       - '"Sam"'
       - An error is raised
     answer: 1
+    feedback:
+      0: "`Hi Sam` is *printed*, but printing isn't returning. `greet` gives nothing back."
+      2: "`greet` never returns its parameter, it only prints it."
+      3: "A function without `return` is perfectly valid. It just returns `None`."
     explanation: "`greet` *prints* but never *returns* anything. A function without `return` gives back `None`."
     hints:
       - Printing a value and returning a value are different things.

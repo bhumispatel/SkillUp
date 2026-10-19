@@ -8,7 +8,7 @@ interface ExerciseBase {
   readonly prompt: string;
   /** Shown after answering, right or wrong. */
   readonly explanation: string;
-  /** Authored hint ladder, from gentle nudge to near-solution. Used when the AI tutor is unavailable. */
+  /** Authored hint ladder, from gentle nudge to near-solution. */
   readonly hints: readonly string[];
 }
 
@@ -17,6 +17,14 @@ export interface MultipleChoiceExercise extends ExerciseBase {
   readonly code?: string;
   readonly options: readonly string[];
   readonly answerIndex: number;
+  /** Targeted feedback for specific wrong options, keyed by option index. */
+  readonly optionFeedback?: Readonly<Record<number, string>>;
+}
+
+/** A predictable wrong answer and what it reveals about the learner's thinking. */
+export interface CommonMistake {
+  readonly output: string;
+  readonly feedback: string;
 }
 
 export interface PredictOutputExercise extends ExerciseBase {
@@ -25,6 +33,7 @@ export interface PredictOutputExercise extends ExerciseBase {
   readonly expectedOutput: string;
   /** Other outputs that should also count as correct. */
   readonly acceptedOutputs?: readonly string[];
+  readonly commonMistakes?: readonly CommonMistake[];
 }
 
 /** Put shuffled lines of code in the right order. */

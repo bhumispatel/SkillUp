@@ -97,7 +97,12 @@ describe("Learning use cases", () => {
         answer: { type: "multiple_choice", choiceIndex: 0 },
       }),
     );
-    expect(result).toMatchObject({ correct: false, requeued: true, correctAnswer: 'print("hello")' });
+    expect(result).toMatchObject({
+      correct: false,
+      requeued: true,
+      correctAnswer: 'print("hello")',
+      feedback: "`echo` is a shell command.",
+    });
     expect(result.nextExercise?.id).toBe("ex-predict");
   });
 
@@ -145,5 +150,20 @@ describe("Learning use cases", () => {
     expect(await hint.execute({ ...input, exerciseId: "ex-predict" })).toMatchObject({ ok: false });
     expect(await hint.execute({ ...input, exerciseId: "nope" })).toMatchObject({ ok: false });
     expect(await hint.execute({ ...input, learnerId: "intruder" })).toMatchObject({ ok: false });
+  });
+
+  it("explains an error without climbing the hint ladder", async () => {
+    const session = unwrap(await startLesson.execute({ learnerId: "l1", lessonId: "lesson-1" }));
+    const hint = new RequestExerciseHint(catalog, sessions);
+    const input = { learnerId: "l1", sessionId: session.sessionId, exerciseId: "ex-mcq" };
+
+    expect(unwrap(await hint.execute({ ...input, kind: "explain_error" })).hintLevel).toBe(1);
+    expect(unwrap(await hint.execute({ ...input, kind: "explain_error" })).hintLevel).toBe(1);
+    expect(unwrap(await hint.execute(input)).hintLevel).toBe(1);
+    expect(unwrap(await hint.execute({ ...input, kind: "explain_error" })).hintLevel).toBe(1);
+    expect(unwrap(await hint.execute(input)).hintLevel).toBe(2);
+    expect(await hint.execute({ ...input, exerciseId: "ex-predict", kind: "explain_error" })).toMatchObject({
+      ok: false,
+    });
   });
 });

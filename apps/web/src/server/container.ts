@@ -23,8 +23,8 @@ import {
   YamlCatalogRepository,
 } from "@skillup/learning/infrastructure";
 import { InMemoryEventBus, newId, systemClock } from "@skillup/shared-kernel";
-import { GiveHint } from "@skillup/tutoring";
-import { ClaudeHintGenerator, InMemoryHintRateLimiter } from "@skillup/tutoring/infrastructure";
+import { GiveHelp, RateHint } from "@skillup/tutoring";
+import { ClaudeHelpGenerator, DrizzleHintCache, DrizzleHintLog } from "@skillup/tutoring/infrastructure";
 import { type Auth, createAuth } from "./auth";
 import { getEnv } from "./env";
 
@@ -66,11 +66,24 @@ function createContainer(db: Database) {
     getLessonReward: new GetLessonReward(players),
   };
 
-  // Tutoring
-  const ai = env.ANTHROPIC_API_KEY ? new ClaudeHintGenerator(env.ANTHROPIC_API_KEY, env.TUTOR_MODEL) : null;
+  // Tutoring: lesson hints first, cached AI answers second, fresh AI calls last and within budget.
+  const generator = env.ANTHROPIC_API_KEY
+    ? new ClaudeHelpGenerator({
+        apiKey: env.ANTHROPIC_API_KEY,
+        ...(env.TUTOR_MODEL ? { model: env.TUTOR_MODEL } : {}),
+      })
+    : null;
+  const hintLog = new DrizzleHintLog(db);
   const tutoring = {
-    giveHint: new GiveHint(ai, new InMemoryHintRateLimiter(env.TUTOR_DAILY_HINT_LIMIT), clock),
-    aiEnabled: ai !== null,
+    giveHelp: new GiveHelp({
+      generator,
+      cache: new DrizzleHintCache(db),
+      log: hintLog,
+      budget: { perLearnerPerDay: env.TUTOR_DAILY_HINT_LIMIT, globalPerDay: env.TUTOR_GLOBAL_DAILY_AI_LIMIT },
+      clock,
+      newId,
+    }),
+    rateHint: new RateHint(hintLog),
   };
 
   // Cross-context reactions
@@ -107,19 +120,22 @@ interface Services {
   readonly auth: Auth;
 }
 
-// Survive hot reloads in development without opening new database pools.
-const globalForServices = globalThis as unknown as { skillupServices?: Services };
+// Only the database pool survives hot reloads (so dev doesn't leak connections). Use cases are
+// rebuilt whenever this module is re-evaluated, so code changes take effect without a restart.
+const globalForDb = globalThis as unknown as { skillupDb?: Database };
+let cached: Services | null = null;
 
 function services(): Services {
-  if (!globalForServices.skillupServices) {
+  if (!cached) {
     const env = getEnv();
-    const { db } = connectDatabase(env.DATABASE_URL);
-    globalForServices.skillupServices = {
+    globalForDb.skillupDb ??= connectDatabase(env.DATABASE_URL).db;
+    const db = globalForDb.skillupDb;
+    cached = {
       container: createContainer(db),
       auth: createAuth(db, { secret: env.BETTER_AUTH_SECRET, baseURL: env.BETTER_AUTH_URL }),
     };
   }
-  return globalForServices.skillupServices;
+  return cached;
 }
 
 /** Lazily created so `next build` never needs a database or secrets. */

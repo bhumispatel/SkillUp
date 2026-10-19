@@ -21,6 +21,8 @@ const exerciseSchema = z.discriminatedUnion("type", [
     code: z.string().optional(),
     options: z.array(text).min(2),
     answer: z.number().int().min(0),
+    /** Feedback for wrong options, keyed by option index: `{ 0: "…", 2: "…" }`. */
+    feedback: z.record(z.string().regex(/^\d+$/, "feedback keys must be option indexes"), text).optional(),
   }),
   z.object({
     ...base,
@@ -28,6 +30,7 @@ const exerciseSchema = z.discriminatedUnion("type", [
     code: text,
     expected_output: z.string(),
     accepted_outputs: z.array(z.string()).optional(),
+    common_mistakes: z.array(z.object({ output: z.string(), feedback: text })).optional(),
   }),
   z.object({ ...base, type: z.literal("parsons"), lines: z.array(z.string().min(1)).min(2) }),
   z.object({
@@ -67,6 +70,9 @@ const toExercise = (e: ExerciseYaml): Exercise => {
         options: e.options,
         answerIndex: e.answer,
         ...(e.code ? { code: e.code } : {}),
+        ...(e.feedback
+          ? { optionFeedback: Object.fromEntries(Object.entries(e.feedback).map(([k, v]) => [Number(k), v])) }
+          : {}),
       };
     case "predict_output":
       return {
@@ -75,6 +81,7 @@ const toExercise = (e: ExerciseYaml): Exercise => {
         code: e.code,
         expectedOutput: e.expected_output,
         ...(e.accepted_outputs ? { acceptedOutputs: e.accepted_outputs } : {}),
+        ...(e.common_mistakes ? { commonMistakes: e.common_mistakes } : {}),
       };
     case "parsons":
       return { ...common, type: e.type, lines: e.lines };

@@ -1,6 +1,6 @@
 /**
- * The tutor ("Byte") never hands out the answer straight away. Each request for the same
- * exercise climbs one rung of the hint ladder.
+ * The tutor ("Byte") never hands out the answer straight away. Each hint request for the same
+ * exercise climbs one rung of the ladder.
  */
 export const HINT_LADDER = {
   1: "Ask a guiding question that points the learner in the right direction.",
@@ -10,22 +10,31 @@ export const HINT_LADDER = {
 } as const;
 
 export type HintLevel = keyof typeof HINT_LADDER;
+export const MAX_HINT_LEVEL: HintLevel = 4;
 
 export const toHintLevel = (n: number): HintLevel => Math.min(4, Math.max(1, Math.trunc(n))) as HintLevel;
 
 export type LearnerAgeBand = "teen" | "adult";
 
-/** Everything the tutor knows when giving a hint. Built by the composition root from other contexts. */
-export interface HintRequest {
+/** "hint" climbs the ladder; "explain_error" explains a failed test run without climbing it. */
+export type HelpKind = "hint" | "explain_error";
+
+/** Everything the tutor knows when helping. Built by the composition root from other contexts. */
+export interface HelpRequest {
+  readonly kind: HelpKind;
   readonly learnerId: string;
+  readonly sessionId: string;
   readonly ageBand: LearnerAgeBand;
   readonly hintLevel: HintLevel;
   readonly lesson: { readonly title: string; readonly objective: string };
   readonly exercise: {
+    readonly id: string;
     readonly type: string;
     readonly prompt: string;
-    /** Code shown with the exercise (snippet or starter code), if any. */
+    /** Code shown with the exercise (snippet, or setup + starter code), if any. */
     readonly code?: string;
+    /** Starter code of a code exercise, to tell whether the learner has written anything yet. */
+    readonly starter?: string;
     /** The correct answer. Never shown verbatim below level 4. */
     readonly referenceAnswer: string;
     readonly authoredHints: readonly string[];
@@ -37,7 +46,18 @@ export interface HintRequest {
 }
 
 /** The hint an author wrote for this level (or the closest lower one). Always available, no AI needed. */
-export function authoredHint(request: HintRequest): string {
+export function authoredHelp(request: HelpRequest): string {
   const hints = request.exercise.authoredHints;
-  return hints[Math.min(request.hintLevel, hints.length) - 1] ?? "Re-read the question carefully — you've got this!";
+  const hint =
+    hints[Math.min(request.hintLevel, hints.length) - 1] ?? "Re-read the question carefully. You've got this!";
+  if (request.kind === "explain_error" && request.errorOutput?.trim()) {
+    return `Python says: ${request.errorOutput.trim()}\n\n${hint}`;
+  }
+  return hint;
+}
+
+/** Whether asking again can give a different hint (authored ladders are short; the AI covers all 4 levels). */
+export function hasMoreHints(request: HelpRequest): boolean {
+  const max = request.exercise.type === "code" ? MAX_HINT_LEVEL : request.exercise.authoredHints.length;
+  return request.hintLevel < max;
 }

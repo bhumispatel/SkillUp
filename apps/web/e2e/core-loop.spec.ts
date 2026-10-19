@@ -81,8 +81,38 @@ test("a wrong answer is explained and comes back at the end", async ({ page }) =
     await chooseOption(page, 'echo "Hello, AI!"');
     await page.getByRole("button", { name: "Check" }).click();
     await expect(page.getByText("Not quite")).toBeVisible();
+    // Targeted feedback for this specific wrong option, written into the lesson.
+    await expect(page.getByText("is a command for terminals (shells), not Python.")).toBeVisible();
     await expect(page.getByText("You'll see this one again at the end.")).toBeVisible();
   }
+});
+
+test("Byte gives lesson hints for fixed-answer exercises and they can be rated", async ({ page }) => {
+  await page.goto("/sign-up");
+  await page.getByLabel("Name").fill("Hint Tester");
+  await page.getByLabel("Email").fill(`hints-${Date.now()}@skillup.dev`);
+  await page.getByLabel("Password").fill("correct-horse-42");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: /I'm a software engineer/ }).click();
+  await page.getByRole("button", { name: /Level up at work/ }).click();
+  await page.getByRole("button", { name: /^10 min/ }).click();
+  await page.getByLabel("Birth year").fill("1995");
+  await page.getByRole("button", { name: "Start learning" }).click();
+  await page.getByRole("link", { name: /Hello, Python — start/ }).click();
+
+  await page.getByRole("button", { name: "Ask Byte" }).click();
+  await expect(page.getByText("hint 1 of 4 · from the lesson")).toBeVisible();
+  await expect(page.getByText("It's a built-in Python function whose name says exactly what it does.")).toBeVisible();
+
+  const rating = page.waitForResponse((response) => response.url().endsWith("/rating"));
+  await page.getByRole("button", { name: "Helpful", exact: true }).click();
+  await expect(page.getByText("Thanks! That helps Byte get better.")).toBeVisible();
+  expect((await rating).status()).toBe(204);
+
+  // This exercise has two authored hints; after the second, the ladder is exhausted.
+  await page.getByRole("button", { name: "Another hint" }).click();
+  await expect(page.getByText("hint 2 of 4 · from the lesson")).toBeVisible();
+  await expect(page.getByRole("button", { name: "No more hints" })).toBeDisabled();
 });
 
 /** Learners click the visible option card (the radio input itself is visually hidden). */

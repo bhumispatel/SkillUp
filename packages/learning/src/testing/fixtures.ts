@@ -15,6 +15,7 @@ export const mcq: MultipleChoiceExercise = {
   prompt: "Which prints hello?",
   options: ["echo hello", 'print("hello")'],
   answerIndex: 1,
+  optionFeedback: { 0: "`echo` is a shell command." },
   explanation: "print() writes to the console.",
   hints: ["Python uses a built-in function."],
 };
@@ -26,6 +27,7 @@ export const predict: PredictOutputExercise = {
   code: "print(2 + 3)",
   expectedOutput: "5",
   acceptedOutputs: ["5.0"],
+  commonMistakes: [{ output: "23", feedback: "The + adds numbers; it doesn't join them." }],
   explanation: "2 + 3 is 5.",
   hints: ["Add the numbers."],
 };

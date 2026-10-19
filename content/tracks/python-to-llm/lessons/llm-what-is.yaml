@@ -12,6 +12,10 @@ exercises:
       - Runs a web search for every question
       - Copies text from the internet word for word
     answer: 1
+    feedback:
+      0: "LLMs don't look answers up. They generate text from patterns learned during training."
+      2: "Some apps add web search on top, but the model itself generates text token by token."
+      3: "Models generate new text; they don't paste stored documents."
     explanation: An LLM generates text one token at a time, each time predicting a likely next token given everything before it.
     hints:
       - Think about how autocomplete on your phone works — but much bigger.
@@ -26,6 +30,10 @@ exercises:
       - Always exactly one letter
       - A whole sentence
     answer: 1
+    feedback:
+      0: "That's an *API key*. Tokens are small pieces of text."
+      2: "Tokens are usually bigger than one letter: a common word is often a single token."
+      3: "A sentence is split into many tokens."
     explanation: Models read and write text as tokens. Common words are one token; rarer words are split into several.
     hints:
       - It's the unit the model reads and writes.
@@ -40,6 +48,10 @@ exercises:
       - Temperature doesn't change anything
       - "-1"
     answer: 1
+    feedback:
+      0: "Temperature 0 is the *most* predictable setting: great for facts, not for creativity."
+      2: "Temperature changes how random the model's word choices are."
+      3: "Temperature can't be negative."
     explanation: Higher temperature makes the model pick less likely tokens more often, so outputs are more varied. Temperature 0 is the most predictable.
     hints:
       - Temperature controls randomness.
@@ -53,6 +65,11 @@ exercises:
       best = max(probs, key=probs.get)
       print(best)
     expected_output: mat
+    common_mistakes:
+      - output: "0.7"
+        feedback: "`max(probs, key=probs.get)` returns the *key* (the word), not its probability."
+      - output: "hat"
+        feedback: "Compare the probabilities: 0.7 is the largest."
     explanation: "`max(probs, key=probs.get)` returns the key with the largest value — this is *greedy decoding*."
     hints:
       - "`key=probs.get` makes `max` compare the probabilities, not the words."

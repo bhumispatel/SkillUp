@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Loader2, Play, XCircle } from "lucide-react";
+import { CheckCircle2, Loader2, MessageCircleQuestion, Play, XCircle } from "lucide-react";
 import { type KeyboardEvent, useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getPythonRunner, type PythonRunResult } from "@/lib/python-runner";
@@ -9,7 +9,7 @@ import type { ExerciseProps } from "./types";
 const INDENT = "    ";
 
 /** A small Python editor. Learners run the tests in the browser, then check their answer. */
-export function CodeExercise({ exercise, disabled, onChange }: ExerciseProps<"code">) {
+export function CodeExercise({ exercise, disabled, onChange, onExplainError }: ExerciseProps<"code">) {
   const [code, setCode] = useState(exercise.starter);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<PythonRunResult | null>(null);
@@ -112,6 +112,11 @@ export function CodeExercise({ exercise, disabled, onChange }: ExerciseProps<"co
             {result.error && <p className="mt-1 font-mono text-sm">{result.error}</p>}
             {result.output && (
               <pre className="mt-2 max-h-40 overflow-auto font-mono text-xs text-ink">{result.output}</pre>
+            )}
+            {!result.ok && result.error && onExplainError && !disabled && (
+              <Button variant="secondary" className="mt-3" onClick={onExplainError}>
+                <MessageCircleQuestion className="size-4" /> Explain my error
+              </Button>
             )}
           </div>
         )}

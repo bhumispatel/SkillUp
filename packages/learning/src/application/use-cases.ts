@@ -108,6 +108,7 @@ export class SubmitAnswer {
       correct: grade.correct,
       correctAnswer: grade.correctAnswer,
       explanation: grade.explanation,
+      feedback: grade.feedback ?? null,
       combo: rest.combo,
       requeued: rest.requeued,
       lessonCompleted: rest.lessonCompleted,
@@ -125,7 +126,12 @@ export interface HintContext {
   readonly exercise: Exercise;
 }
 
-/** Records that the learner asked for a hint and returns the context for the tutor. */
+export type HelpKind = "hint" | "explain_error";
+
+/**
+ * Returns the context the tutor needs for the current exercise. A "hint" request climbs the
+ * learner's hint ladder (and is counted); "explain_error" does not.
+ */
 export class RequestExerciseHint {
   constructor(
     private readonly catalog: CatalogRepository,
@@ -136,6 +142,7 @@ export class RequestExerciseHint {
     readonly learnerId: string;
     readonly sessionId: string;
     readonly exerciseId: string;
+    readonly kind?: HelpKind;
   }): Promise<Result<HintContext>> {
     const session = await this.sessions.findById(input.sessionId);
     if (!session?.isOwnedBy(input.learnerId)) return sessionNotFound();
@@ -145,9 +152,10 @@ export class RequestExerciseHint {
     const exercise = catalog.exercise(session.lessonId, input.exerciseId);
     if (!location || !exercise) return err(domainError("exercise_not_found", "Exercise not found."));
 
-    const level = session.requestHint(input.exerciseId);
+    const climbsLadder = (input.kind ?? "hint") === "hint";
+    const level = climbsLadder ? session.requestHint(input.exerciseId) : session.currentHelpLevel(input.exerciseId);
     if (!level.ok) return level;
-    await this.sessions.save(session);
+    if (climbsLadder) await this.sessions.save(session);
 
     return ok({
       hintLevel: level.value,

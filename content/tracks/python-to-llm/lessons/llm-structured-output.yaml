@@ -12,6 +12,10 @@ exercises:
       - It makes the model faster
       - Models can only output JSON
     answer: 0
+    feedback:
+      1: "JSON makes answers *readable by code*, not automatically correct, so still validate them."
+      2: "The format barely changes how fast the model answers."
+      3: "Models can write any text format. JSON is something you ask for."
     explanation: JSON gives the reply a predictable shape that code can parse — but you should still validate it.
     hints:
       - Think about what your *code* needs to do with the reply.
@@ -26,6 +30,9 @@ exercises:
       data = json.loads(reply)
       print(data["sentiment"])
     expected_output: positive
+    common_mistakes:
+      - output: "0.92"
+        feedback: "That's the confidence. The code prints the `sentiment` field."
     explanation: "`json.loads` turns the reply into a dictionary, so you can read `data[\"sentiment\"]`."
     hints:
       - After `json.loads`, `data` is a dictionary.
@@ -40,6 +47,10 @@ exercises:
       - Assume models never add extra text
       - Run the reply with eval()
     answer: 0
+    feedback:
+      1: "Without error handling, one odd reply crashes your app."
+      2: "Models often add friendly text around JSON, so plan for it."
+      3: "Never run model output with `eval()`: it can execute arbitrary code!"
     explanation: Model output can be malformed. Robust apps validate replies and handle failures (APIs also offer structured-output modes that guarantee a schema).
     hints:
       - Models sometimes add extra words around the JSON.

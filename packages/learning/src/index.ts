@@ -3,6 +3,7 @@
 export {
   GetLearningPath,
   GetLessonSession,
+  type HelpKind,
   type HintContext,
   RequestExerciseHint,
   StartLesson,

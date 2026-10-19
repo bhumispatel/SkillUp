@@ -17,6 +17,8 @@ export interface AnswerResultView {
   readonly correct: boolean;
   readonly correctAnswer: string;
   readonly explanation: string;
+  /** Targeted feedback about this particular wrong answer, if the content anticipated it. */
+  readonly feedback: string | null;
   readonly combo: number;
   readonly requeued: boolean;
   readonly lessonCompleted: boolean;

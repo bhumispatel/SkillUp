@@ -13,4 +13,6 @@ export interface ExerciseProps<TType extends ExerciseView["type"]> {
   readonly exercise: Extract<ExerciseView, { type: TType }>;
   readonly disabled: boolean;
   readonly onChange: (draft: ExerciseDraft) => void;
+  /** Asks Byte to explain the error from the last failed run (code exercises only). */
+  readonly onExplainError?: () => void;
 }

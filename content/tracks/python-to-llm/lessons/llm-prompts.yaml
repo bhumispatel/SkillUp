@@ -12,6 +12,10 @@ exercises:
       - Dogs?
       - Tell me everything.
     answer: 1
+    feedback:
+      0: "Too vague: the length, audience and focus are all missing."
+      2: "A one-word question leaves the model guessing what you want."
+      3: "Open-ended requests get long, unfocused answers."
     explanation: Good prompts say what you want, for whom, and in what form. Specific prompts get specific answers.
     hints:
       - Which prompt tells the model the most about what you want?
@@ -26,6 +30,10 @@ exercises:
       - tokenizing
       - overfitting
     answer: 0
+    feedback:
+      1: "Fine-tuning retrains the model's weights. Examples inside a prompt don't change the model."
+      2: "Tokenizing splits text into tokens; it isn't a prompting technique."
+      3: "Overfitting is a training problem, not a prompting technique."
     explanation: Few-shot prompting shows the model examples inside the prompt. Fine-tuning instead changes the model's weights with training.
     hints:
       - You're giving the model a *few* examples.
@@ -40,6 +48,10 @@ exercises:
       - In a code comment
       - Nowhere — models ignore them
     answer: 0
+    feedback:
+      1: "Instructions hidden in one message are easy to lose as the chat grows. The system prompt applies to everything."
+      2: "The model never sees your code comments."
+      3: "Models follow system instructions closely; that's what they're for."
     explanation: The system prompt sets the model's role and rules for the entire conversation.
     hints:
       - Chat APIs have a special place for conversation-wide instructions.

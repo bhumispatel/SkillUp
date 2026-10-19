@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalog, lessonOne, mcq, track } from "../../testing/fixtures";
+import { buildCatalog, lessonOne, mcq, predict, track } from "../../testing/fixtures";
 import { Catalog, lessonsInOrder } from "./catalog";
-import { parsonsItems, toExerciseView } from "./exercise";
+import { type Exercise, parsonsItems, toExerciseView } from "./exercise";
 
 describe("Catalog", () => {
   it("locates lessons and exercises", () => {
@@ -44,6 +44,25 @@ describe("Catalog", () => {
     }
     expect(Catalog.create([]).ok).toBe(false);
   });
+
+  it("rejects wrong-answer feedback that can never be shown", () => {
+    const withExercises = (exercises: Exercise[]) => ({
+      ...track,
+      units: [{ id: "u", title: "U", description: "D", lessons: [{ ...lessonOne, exercises }] }],
+    });
+    const result = Catalog.create([
+      withExercises([
+        { ...mcq, id: "a", optionFeedback: { 1: "on the right answer", 7: "no such option" } },
+        { ...predict, id: "b", commonMistakes: [{ output: " 5 ", feedback: "but 5 is correct" }] },
+      ]),
+    ]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.message).toContain("feedback on its correct option");
+      expect(result.error.message).toContain("option 7, which does not exist");
+      expect(result.error.message).toContain('lists a correct output (" 5 ")');
+    }
+  });
 });
 
 describe("exercise views", () => {
@@ -52,7 +71,7 @@ describe("exercise views", () => {
       .defaultTrack()
       .units.flatMap((u) => u.lessons.flatMap((l) => l.exercises))) {
       const json = JSON.stringify(toExerciseView(exercise));
-      expect(json).not.toMatch(/answerIndex|expectedOutput|solution|explanation/);
+      expect(json).not.toMatch(/answerIndex|expectedOutput|solution|explanation|optionFeedback|commonMistakes/);
     }
   });
 

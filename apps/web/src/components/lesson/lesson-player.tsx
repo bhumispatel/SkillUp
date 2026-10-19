@@ -49,6 +49,8 @@ export function LessonPlayer({
   );
   const [draft, setDraft] = useState<ExerciseDraft>(EMPTY_DRAFT);
   const [hint, setHint] = useState<HintState | null>(null);
+  // Rung reached on the hint ladder for this exercise ("explain my error" doesn't climb it).
+  const [ladderLevel, setLadderLevel] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [checking, startChecking] = useTransition();
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -80,7 +82,9 @@ export function LessonPlayer({
     setExercise(phase.result.nextExercise);
     setTurn((t) => t + 1);
     setDraft(EMPTY_DRAFT);
+    helpRequest.current?.abort();
     setHint(null);
+    setLadderLevel(0);
     setPhase({ kind: "answering" });
   }, [phase]);
 
@@ -100,41 +104,63 @@ export function LessonPlayer({
     if (phase.kind === "feedback") continueRef.current?.focus();
   }, [phase.kind]);
 
-  async function askForHint() {
+  // Cancel an in-flight hint when the learner moves on, so we never pay for text nobody reads.
+  const helpRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => helpRequest.current?.abort(), []);
+
+  async function requestHelp(kind: HintState["kind"]) {
     if (!exercise || hint?.loading) return;
-    setHint({ level: (hint?.level ?? 0) + 1, text: "", loading: true, source: null });
+    helpRequest.current?.abort();
+    const controller = new AbortController();
+    helpRequest.current = controller;
+    const pending = { id: null, kind, text: "", loading: true, source: null, hasMore: true } as const;
+    setHint({ ...pending, level: kind === "hint" ? ladderLevel + 1 : Math.max(ladderLevel, 1) });
     try {
       const response = await fetch("/api/hints", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
+          kind,
           sessionId: initial.sessionId,
           exerciseId: exercise.id,
           attempt: draft.attempt || undefined,
           errorOutput: draft.errorOutput,
         }),
       });
-      if (!response.ok || !response.body) throw new Error(`Hint request failed (${response.status})`);
-      const level = Number(response.headers.get("X-Hint-Level") ?? 1);
-      const source = response.headers.get("X-Hint-Source") === "ai" ? "ai" : "authored";
+      if (!response.ok || !response.body) throw new Error(`Help request failed (${response.status})`);
+      const meta = {
+        id: response.headers.get("X-Hint-Id"),
+        kind,
+        level: Number(response.headers.get("X-Hint-Level") ?? 1),
+        source: response.headers.get("X-Hint-Source") === "ai" ? ("ai" as const) : ("authored" as const),
+        hasMore: response.headers.get("X-Hint-Has-More") !== "false",
+      };
+      if (kind === "hint") setLadderLevel(meta.level);
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let text = "";
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
         text += value;
-        setHint({ level, text, loading: true, source });
+        setHint({ ...meta, text, loading: true });
       }
-      setHint({ level, text, loading: false, source });
+      setHint({ ...meta, text, loading: false });
     } catch {
+      if (controller.signal.aborted) return;
       setHint((h) => ({
+        id: null,
+        kind,
         level: h?.level ?? 1,
-        text: "I couldn't think of a hint just now — try again in a moment.",
+        text: "I couldn't think of a hint just now. Try again in a moment.",
         loading: false,
         source: null,
+        hasMore: true,
       }));
     }
   }
+
+  const outOfHints = hint?.kind === "hint" && !hint.loading && !hint.hasMore;
 
   if (phase.kind === "complete") return <LessonComplete reward={phase.reward} celebrate={showGameEffects} />;
 
@@ -166,6 +192,7 @@ export function LessonPlayer({
               exercise={exercise}
               disabled={phase.kind !== "answering" || checking}
               onChange={setDraft}
+              onExplainError={() => requestHelp("explain_error")}
             />
           </>
         )}
@@ -188,8 +215,13 @@ export function LessonPlayer({
           {feedback ? (
             <FeedbackMessage result={feedback} praise={PRAISE[turn % PRAISE.length] ?? "Nice!"} />
           ) : (
-            <Button variant="secondary" onClick={askForHint} disabled={!exercise || hint?.loading === true}>
-              <Lightbulb className="size-4" /> {hint ? "Another hint" : `Ask ${tutorName}`}
+            <Button
+              variant="secondary"
+              onClick={() => requestHelp("hint")}
+              disabled={!exercise || hint?.loading === true || outOfHints}
+            >
+              <Lightbulb className="size-4" />{" "}
+              {outOfHints ? "No more hints" : ladderLevel > 0 ? "Another hint" : `Ask ${tutorName}`}
             </Button>
           )}
           {feedback ? (
@@ -207,8 +239,13 @@ export function LessonPlayer({
   );
 }
 
-function ExerciseInput(props: { exercise: ExerciseView; disabled: boolean; onChange: (draft: ExerciseDraft) => void }) {
-  const { exercise, disabled, onChange } = props;
+function ExerciseInput(props: {
+  exercise: ExerciseView;
+  disabled: boolean;
+  onChange: (draft: ExerciseDraft) => void;
+  onExplainError: () => void;
+}) {
+  const { exercise, disabled, onChange, onExplainError } = props;
   switch (exercise.type) {
     case "multiple_choice":
       return <MultipleChoice exercise={exercise} disabled={disabled} onChange={onChange} />;
@@ -217,7 +254,9 @@ function ExerciseInput(props: { exercise: ExerciseView; disabled: boolean; onCha
     case "parsons":
       return <Parsons exercise={exercise} disabled={disabled} onChange={onChange} />;
     case "code":
-      return <CodeExercise exercise={exercise} disabled={disabled} onChange={onChange} />;
+      return (
+        <CodeExercise exercise={exercise} disabled={disabled} onChange={onChange} onExplainError={onExplainError} />
+      );
   }
 }
 
@@ -227,6 +266,11 @@ function FeedbackMessage({ result, praise }: { result: AnswerResultView; praise:
       <ByteMascot mood={result.correct ? "celebrating" : "sad"} size={56} className="hidden shrink-0 sm:block" />
       <div className={cn("flex-1", result.correct ? "text-success" : "text-danger")}>
         <p className="text-2xl font-black">{result.correct ? praise : "Not quite"}</p>
+        {!result.correct && result.feedback && (
+          <p className="mt-1 font-bold">
+            <RichText text={result.feedback} />
+          </p>
+        )}
         {!result.correct && (
           <div className="mt-1">
             <p className="font-bold">Correct answer:</p>

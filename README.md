@@ -20,8 +20,10 @@ pnpm dev                      # http://localhost:3000
 
 Sign in with **demo@skillup.dev / skillup-demo**, or create your own account.
 
-Without `ANTHROPIC_API_KEY`, Byte uses the hints written into each lesson; with a key it streams
-personalised hints from Claude.
+Without `ANTHROPIC_API_KEY`, Byte uses the hints and feedback written into each lesson. With a
+key, Byte calls Claude Haiku 5.5 — but only for code exercises (hint level 3+ and "Explain my
+error"), reuses cached answers for repeated mistakes, and stays within daily budgets
+(`TUTOR_DAILY_HINT_LIMIT`, `TUTOR_GLOBAL_DAILY_AI_LIMIT`). See `docs/adr/0003-ai-tutor-cost-policy.md`.
 
 ## Everyday commands
 
@@ -62,6 +64,17 @@ docs/                     Product plan, architecture, ADRs
 
 Exercise types: `multiple_choice`, `predict_output`, `parsons` (order the lines) and `code`
 (write code that passes `tests`, optionally with hidden `setup` helpers).
+
+Give learners precise, free feedback on predictable mistakes:
+
+```yaml
+answer: 1
+feedback:              # multiple choice: keyed by wrong option index
+  0: "`echo` is a command for terminals, not Python."
+common_mistakes:       # predict_output: likely wrong outputs
+  - output: "Claude2026"
+    feedback: "`print` puts a space between values separated by commas."
+```
 
 ## Docker
 

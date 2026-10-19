@@ -1,34 +1,45 @@
 import type { LearnerProfile } from "@skillup/identity";
 import type { Exercise, HintContext } from "@skillup/learning";
-import { type HintRequest, toHintLevel } from "@skillup/tutoring";
+import { type HelpKind, type HelpRequest, toHintLevel } from "@skillup/tutoring";
 
 /**
  * Anti-corruption layer between Learning/Identity and Tutoring: translates their models into
- * the tutor's own HintRequest so Tutoring never depends on another context's types.
+ * the tutor's own HelpRequest so Tutoring never depends on another context's types.
  */
-export function toHintRequest(
+export function toHelpRequest(
   context: HintContext,
   profile: LearnerProfile,
-  learnerInput: { readonly attempt?: string; readonly errorOutput?: string },
-): HintRequest {
+  input: {
+    readonly kind: HelpKind;
+    readonly sessionId: string;
+    readonly attempt?: string | undefined;
+    readonly errorOutput?: string | undefined;
+  },
+): HelpRequest {
+  const { exercise } = context;
   return {
+    kind: input.kind,
     learnerId: profile.id,
+    sessionId: input.sessionId,
     ageBand: profile.ageBand,
     hintLevel: toHintLevel(context.hintLevel),
     lesson: { title: context.lessonTitle, objective: context.lessonObjective },
     exercise: {
-      type: context.exercise.type,
-      prompt: context.exercise.prompt,
-      ...withCode(context.exercise),
-      referenceAnswer: referenceAnswer(context.exercise),
-      authoredHints: context.exercise.hints,
+      id: exercise.id,
+      type: exercise.type,
+      prompt: exercise.prompt,
+      ...shownCode(exercise),
+      ...(exercise.type === "code" ? { starter: exercise.starter } : {}),
+      referenceAnswer: referenceAnswer(exercise),
+      authoredHints: exercise.hints,
     },
-    ...(learnerInput.attempt ? { learnerAttempt: learnerInput.attempt.slice(0, 4000) } : {}),
-    ...(learnerInput.errorOutput ? { errorOutput: learnerInput.errorOutput.slice(0, 2000) } : {}),
+    // Cap untrusted input so a huge paste can't inflate token costs.
+    ...(input.attempt ? { learnerAttempt: input.attempt.slice(0, 4000) } : {}),
+    ...(input.errorOutput ? { errorOutput: input.errorOutput.slice(0, 1000) } : {}),
   };
 }
 
-function withCode(exercise: Exercise): { code?: string } {
+function shownCode(exercise: Exercise): { code?: string } {
   switch (exercise.type) {
     case "multiple_choice":
       return exercise.code ? { code: exercise.code } : {};

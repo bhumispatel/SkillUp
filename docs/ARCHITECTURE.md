@@ -11,7 +11,7 @@ into services later without rewrites.
 | **Identity** | `@skillup/identity` | Learner profile, onboarding, preferences, 13+ age rule | `Learner`, `Persona`, `DailyGoalMinutes`, `GamificationMode` |
 | **Learning** | `@skillup/learning` | Curriculum (YAML), grading, lesson sessions, progress, learning path | `Catalog`, `Exercise`, `LessonSession`, `LearnerProgress` |
 | **Gamification** | `@skillup/gamification` | XP ledger, levels, streaks + freezes, daily goal, achievements | `Player`, `Streak`, `DailyProgress`, `XpPolicy`, `Level` |
-| **Tutoring** | `@skillup/tutoring` | "Byte" AI tutor: hint ladder, Claude adapter, authored fallback, rate limit | `HintRequest`, `HintLevel`, `GiveHint` |
+| **Tutoring** | `@skillup/tutoring` | "Byte": hint ladder, "explain my error", AI cost policy, answer cache, budgets, hint log and ratings | `HelpRequest`, `decideHelpSource`, `GiveHelp`, `HintEvent` |
 
 Supporting packages: `@skillup/shared-kernel` (Result, AggregateRoot, domain events, Clock,
 LocalDay) and `@skillup/db` (Drizzle connection, migrations, env loading).
@@ -46,7 +46,7 @@ Identity ──identity.LearnerOnboarded──────────┐
 Learning ──learning.LessonCompleted──▶ Gamification.RewardLessonCompletion
                                           (XP → level → streak → daily goal → achievements)
 
-Learning.RequestExerciseHint + Identity profile ──toHintRequest() (ACL)──▶ Tutoring.GiveHint
+Learning.RequestExerciseHint + Identity profile ──toHelpRequest() (ACL)──▶ Tutoring.GiveHelp
 ```
 
 The bus awaits handlers, so a request sees the effects of its own events (the lesson-complete
@@ -81,9 +81,15 @@ unique per session), so a future move to an outbox + queue is safe.
 | Integration | Vitest + Postgres | Drizzle repositories against a real `skillup_test` database | `pnpm test:integration` |
 | End-to-end | Playwright | Sign up → onboard → lesson with real Pyodide → rewards → dashboard | `pnpm test:e2e` |
 
-## Known limitations (iteration 1)
+## AI tutor cost policy
+
+See [ADR 0003](adr/0003-ai-tutor-cost-policy.md). In short: `GiveHelp` serves authored help for
+fixed-answer exercises and early hint levels, then a cached AI answer if one exists, then calls
+Claude Haiku 5.5 only within the per-learner and global daily budgets. Every request is logged in
+`tutoring.hint_events` with its source, tokens and latency, and learners can rate hints.
+
+## Known limitations
 
 - Code exercises are graded from the browser's test result (Pyodide). A server-side sandbox will
   verify submissions for graded projects in iteration 2.
-- The AI hint rate limiter is in-memory (single instance). Move to Redis when scaling out.
 - The event bus is in-process; switch to a transactional outbox before splitting services.

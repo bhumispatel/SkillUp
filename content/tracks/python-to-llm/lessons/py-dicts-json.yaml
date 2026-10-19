@@ -12,6 +12,10 @@ exercises:
       - user(age)
       - user[1]
     answer: 1
+    feedback:
+      0: "Dot access works for objects in some languages, but Python dictionaries use square brackets."
+      2: "Parentheses call functions, and a dictionary isn't a function."
+      3: "Dictionaries are looked up by key, not by position."
     explanation: Dictionaries are looked up by key, using square brackets and the key's name.
     hints:
       - Dictionaries are looked up by *key*, not by position.
@@ -25,6 +29,9 @@ exercises:
       config["temperature"] = 0.7
       print(config["temperature"])
     expected_output: "0.7"
+    common_mistakes:
+      - output: "0.2"
+        feedback: "Line 2 replaces the old value before it's printed."
     explanation: Assigning to an existing key replaces its value.
     hints:
       - Line 2 changes one of the values.
@@ -38,6 +45,9 @@ exercises:
       data = json.loads('{"score": 42}')
       print(data["score"] + 1)
     expected_output: "43"
+    common_mistakes:
+      - output: "42"
+        feedback: "The program adds 1 before printing."
     explanation: "`json.loads` turns the text into a dictionary, so `data[\"score\"]` is the number 42."
     hints:
       - After `json.loads`, `data` is a normal Python dictionary.
@@ -52,6 +62,10 @@ exercises:
       - The boolean True
       - An error
     answer: 0
+    feedback:
+      1: "`dumps` produces text (a string). Turning text back into a dictionary is what `loads` does."
+      2: "It converts the whole dictionary, not just the value inside it."
+      3: "`True` converts fine: JSON simply writes it as lowercase `true`."
     explanation: "`json.dumps` turns Python data into a JSON *string*. Python's `True` becomes JSON's lowercase `true`."
     hints:
       - The "s" in `dumps` stands for *string*.

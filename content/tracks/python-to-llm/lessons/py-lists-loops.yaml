@@ -12,6 +12,10 @@ exercises:
       - "4"
       - '"cat"'
     answer: 1
+    feedback:
+      0: "Count again: there are three animals in the list."
+      2: "`len` counts the items, not the commas or brackets."
+      3: "`len` returns a number (how many items), not one of the items."
     explanation: "`len()` counts the items in a list — there are 3."
     hints:
       - "`len` is short for *length*."
@@ -24,6 +28,9 @@ exercises:
       words = ["deep", "learning"]
       print(words[0])
     expected_output: deep
+    common_mistakes:
+      - output: "learning"
+        feedback: "Indexes start at 0, so `words[0]` is the *first* item."
     explanation: Python starts counting list positions at 0, so `words[0]` is the first item.
     hints:
       - List positions (indexes) don't start at 1.
@@ -38,6 +45,11 @@ exercises:
           total = total + n
       print(total)
     expected_output: "6"
+    common_mistakes:
+      - output: "3"
+        feedback: "That's just the last number. `total` keeps adding every number."
+      - output: "1\n3\n6"
+        feedback: "`print` isn't indented, so it runs once, after the loop has finished."
     explanation: The loop adds 1, then 2, then 3 to `total`, giving 6.
     hints:
       - The loop body runs once for each number in the list.

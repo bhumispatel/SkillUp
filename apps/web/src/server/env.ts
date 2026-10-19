@@ -9,8 +9,12 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
   BETTER_AUTH_URL: z.url(),
   ANTHROPIC_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+  /** Defaults to Claude Haiku 5.5 (see packages/tutoring). */
   TUTOR_MODEL: z.preprocess(emptyToUndefined, z.string().optional()),
-  TUTOR_DAILY_HINT_LIMIT: z.coerce.number().int().positive().default(50),
+  /** AI calls per learner per UTC day. Cached answers and lesson hints don't count. */
+  TUTOR_DAILY_HINT_LIMIT: z.coerce.number().int().nonnegative().default(20),
+  /** AI calls across all learners per UTC day: a hard ceiling on daily spend. 0 turns AI off. */
+  TUTOR_GLOBAL_DAILY_AI_LIMIT: z.coerce.number().int().nonnegative().default(1000),
   CONTENT_DIR: z.string().default(resolve(process.cwd(), "../../content")),
 });
 
